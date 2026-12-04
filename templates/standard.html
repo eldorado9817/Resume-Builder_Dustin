@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Resume</title>
+  <!--
+    Reproduces the resume layout of the old Word-based builder ("old Resume_Dustin"):
+    Calibri 11pt justified body, 28pt centered name, 14pt bold uppercase section
+    headings with a black rule, "Title | Dates" sub-headings, a bold company line,
+    and "⁃" bullets. Page size and margins (US Letter, 0.5in) are set in page.pdf().
+  -->
+  <style>
+    @page { size: Letter; margin: 0.5in; }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { background: #ffffff; }
+
+    body {
+      font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.22;
+      color: #000000;
+      text-align: justify;
+      /* Word does not apply Calibri's "ti"/"ffi" ligatures; ligatures also
+         break text extraction in some ATS parsers. */
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    b, strong { font-weight: 700; }
+
+    /* Heading 1: name */
+    .name {
+      font-size: 28pt;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.22;
+      margin-bottom: 10pt;
+    }
+
+    /* Contact line under the name */
+    .contact {
+      text-align: center;
+    }
+
+    /* Heading 2: section titles, uppercase with a bottom rule */
+    .section-title {
+      font-size: 14pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      text-align: left;
+      margin-top: 12pt;
+      margin-bottom: 6pt;
+      padding-bottom: 1pt;
+      border-bottom: 0.75pt solid #000000;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Heading 3: "Job Title | Dates" and project names */
+    .entry-title {
+      font-size: 14pt;
+      font-weight: 700;
+      text-align: left;
+      margin-top: 10pt;
+      margin-bottom: 4pt;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .section-title + .entry .entry-title,
+    .section-title + .entry-head .entry-title { margin-top: 0; }
+
+    .entry-line {
+      text-align: left;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Keeps an entry's header with its first bullets (the old builder kept
+       the first 3 bullet paragraphs with their header). */
+    .entry-head {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Bullets: Word numbering "⁃", indent left 0.25in, hanging 0.125in */
+    .bullets { list-style: none; }
+    /* The marker is inline (not absolutely positioned) so the PDF text reads
+       "⁃ bullet text" in order, as the Word-exported PDF did. */
+    .bullet {
+      padding-left: 0.25in;
+      text-indent: -0.125in;
+    }
+    .bullet::before {
+      content: "\2043";
+      display: inline-block;
+      width: 0.125in;
+      text-indent: 0;
+      font-size: 10pt;
+      font-weight: 700;
+    }
+
+    .skill-line {
+      text-align: left;
+    }
+    .skills-head {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  </style>
+</head>
+<body>
+  <div class="name">{{name}}</div>
+  <div class="contact">{{contactLine}}{{#linkedin}}{{#contactLine}} | {{/contactLine}}<a href="{{linkedinHref}}">{{linkedinDisplay}}</a>{{/linkedin}}</div>
+
+  {{#hasSummary}}
+  <div class="section-title">Professional Summary</div>
+  <div class="summary">{{summary}}</div>
+  {{/hasSummary}}
+
+  {{#hasExperience}}
+  <div class="section-title">Professional Experience</div>
+  {{#experience}}
+  <div class="entry">
+    <div class="entry-head">
+      <div class="entry-title">{{title}}{{#dateRange}} | {{dateRange}}{{/dateRange}}</div>
+      <div class="entry-line"><b>{{company}}</b>{{#location}} | {{location}}{{/location}}</div>
+      <ul class="bullets">
+        {{#leadAchievements}}<li class="bullet">{{.}}</li>{{/leadAchievements}}
+      </ul>
+    </div>
+    <ul class="bullets">
+      {{#restAchievements}}<li class="bullet">{{.}}</li>{{/restAchievements}}
+    </ul>
+  </div>
+  {{/experience}}
+  {{/hasExperience}}
+
+  {{#hasProjects}}
+  <div class="section-title">Projects</div>
+  {{#projects}}
+  <div class="entry">
+    <div class="entry-head">
+      <div class="entry-title">{{name}}</div>
+      {{#description}}<ul class="bullets"><li class="bullet">{{description}}</li></ul>{{/description}}
+      {{#technologiesString}}<div class="entry-line"><b>Technologies:</b> {{technologiesString}}</div>{{/technologiesString}}
+    </div>
+  </div>
+  {{/projects}}
+  {{/hasProjects}}
+
+  {{#hasSkills}}
+  <div class="skills-head">
+    <div class="section-title">Technical Skills</div>
+    {{#leadSkillLines}}<div class="skill-line"><b>{{label}}:</b> {{value}}</div>{{/leadSkillLines}}
+  </div>
+  {{#restSkillLines}}<div class="skill-line"><b>{{label}}:</b> {{value}}</div>{{/restSkillLines}}
+  {{/hasSkills}}
+
+  {{#hasEducation}}
+  <div class="section-title">Education</div>
+  {{#education}}
+  <div class="entry-head">
+    <div class="entry-line"><b>{{school}}</b>{{#graduationDate}} | {{graduationDate}}{{/graduationDate}}</div>
+    {{#degree}}<div class="entry-line">{{degree}}</div>{{/degree}}
+  </div>
+  {{/education}}
+  {{/hasEducation}}
+
+  {{#hasCertifications}}
+  <div class="section-title">Certifications</div>
+  <ul class="bullets">
+    {{#certifications}}<li class="bullet">{{.}}</li>{{/certifications}}
+  </ul>
+  {{/hasCertifications}}
+</body>
+</html>
