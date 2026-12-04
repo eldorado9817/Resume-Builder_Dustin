@@ -9,6 +9,11 @@ export interface SaveResumeParams {
   candidateName?: string;
   /** Written alongside the PDF as job_description.txt when present. */
   jobDescription?: string;
+  /**
+   * Generation report, written as generation_report.json. It holds selection
+   * statistics and reasons, never the full temporary experience pool.
+   */
+  report?: unknown;
 }
 
 export interface SaveResumeResult {
@@ -66,6 +71,15 @@ function usableSegment(value: string | undefined): string {
  * being written. Losing a generated resume is worse than an imperfect folder
  * name, which the user can rename.
  */
+/**
+ * Base directory for generated applications. RESUME_OUTPUT_DIR lets test and
+ * benchmark runs write elsewhere so they never overwrite real applications.
+ */
+export function resumeOutputDir(): string {
+  const configured = (process.env.RESUME_OUTPUT_DIR || "").trim();
+  return configured || "resume";
+}
+
 export function resumeFolderName(jobRole?: string, companyName?: string): string {
   const role = usableSegment(jobRole) || "Resume";
   const company = usableSegment(companyName) || "Unknown Company";
@@ -96,7 +110,7 @@ export function candidateFileSlug(candidateName?: string): string {
 export async function saveResumePdf(
   params: SaveResumeParams
 ): Promise<SaveResumeResult> {
-  const { pdfBase64, jobRole, companyName, candidateName, jobDescription } = params;
+  const { pdfBase64, jobRole, companyName, candidateName, jobDescription, report } = params;
 
   if (!pdfBase64 || typeof pdfBase64 !== "string" || !pdfBase64.trim()) {
     throw new Error("PDF data is required");
@@ -105,7 +119,8 @@ export async function saveResumePdf(
   const folder = resumeFolderName(jobRole, companyName);
   const fileName = `${candidateFileSlug(candidateName)}.pdf`;
 
-  const resumeDir = path.join(process.cwd(), "resume", folder);
+  const base = resumeOutputDir();
+  const resumeDir = path.resolve(process.cwd(), base, folder);
   await fs.mkdir(resumeDir, { recursive: true });
 
   let base64Data = pdfBase64.trim();
@@ -124,5 +139,13 @@ export async function saveResumePdf(
     );
   }
 
-  return { path: `resume/${folder}/${fileName}`, folder, fileName };
+  if (report) {
+    await fs.writeFile(
+      path.join(resumeDir, "generation_report.json"),
+      JSON.stringify(report, null, 2),
+      "utf8"
+    );
+  }
+
+  return { path: `${base.split("\\").join("/")}/${folder}/${fileName}`, folder, fileName };
 }

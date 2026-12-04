@@ -44,3 +44,10 @@ yarn-error.log*
 next-env.d.ts
 
 .cache/
+
+# candidate data, application history and generated output — never commit
+/data/resume-profile.json
+/data/company-history.json
+/data/*.tmp
+/resume/
+generation_report.json

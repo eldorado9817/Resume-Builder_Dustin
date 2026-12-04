@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AnalysisResult, AtsReport } from "@/app/page";
+import { AnalysisResult, GenerationReport } from "@/app/page";
 import AtsPanel from "./AtsPanel";
 
 export interface QuestionAnswer {
@@ -11,7 +11,7 @@ export interface QuestionAnswer {
 
 interface ResultDisplayProps {
   result: AnalysisResult;
-  atsReport?: AtsReport;
+  report?: GenerationReport;
   pdfBase64?: string;
   pdfError?: string;
   /** Where the backend filed the PDF during generation. */
@@ -35,7 +35,7 @@ interface ToastMessage {
 
 export default function ResultDisplay({
   result,
-  atsReport,
+  report,
   pdfBase64,
   pdfError,
   savedPath,
@@ -279,11 +279,17 @@ export default function ResultDisplay({
             </svg>
           </div>
           <h3 className="text-2xl font-bold text-gray-800 mb-2">
-            Resume Generated Successfully!
+            {report?.readiness.status === "ready"
+              ? "Resume ready"
+              : report?.readiness.status === "blocked"
+              ? "Resume generated with blocking problems"
+              : "Resume drafted: review before sending"}
           </h3>
           <p className="text-gray-600">
             {pdfBase64
-              ? "Your optimized resume is ready to download"
+              ? report?.readiness.status === "ready"
+                ? "Every bullet is backed by confirmed profile facts."
+                : "Check the items under Review before you submit it."
               : pdfError
               ? "Resume generated, but PDF creation failed"
               : "Generating PDF..."}
@@ -315,7 +321,7 @@ export default function ResultDisplay({
           </div>
         )}
 
-        {atsReport && <AtsPanel report={atsReport} />}
+        {report && <AtsPanel report={report} />}
 
         {pdfError && (
           <div className="mb-4 p-3 bg-yellow-50 border-2 border-yellow-200 rounded-lg">

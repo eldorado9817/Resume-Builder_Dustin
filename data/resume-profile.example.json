@@ -1,0 +1,30 @@
+{
+  "default_resume": {
+    "name": "Your Name",
+    "email": "you@example.com",
+    "phone": "",
+    "location": "City, State",
+    "linkedin": "",
+    "education": [
+      {
+        "degree": "B.S. Computer Science",
+        "school": "University",
+        "graduationDate": "May 2018",
+        "gpa": ""
+      }
+    ],
+    "skills": {},
+    "certifications": [],
+    "projects": []
+  },
+  "company_1": {
+    "title": "Senior Software Engineer",
+    "company": "Most Recent Employer",
+    "startDate": "03/2022",
+    "endDate": "Present",
+    "location": "Remote / US",
+    "description": "What the company does: its main product, users and industry.",
+    "highlights": "Optional: one confirmed accomplishment or fact per line, with real figures only",
+    "technologies": "Optional: TypeScript, Node.js, PostgreSQL"
+  }
+}

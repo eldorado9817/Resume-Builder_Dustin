@@ -1,0 +1,44 @@
+Responsibilities
+Own production operations for mission-critical services, including availability, latency, scalability, and operational health across complex distributed systems
+Design, build, and operate highly available cloud infrastructure supporting regulated environments, including FedRAMP High / IL4+ deployments
+Lead major incident response, root cause analysis, and postmortem remediation; drive operational maturity through change governance, disaster recovery testing, and service resiliency programs
+Operationalize compliance requirements, including NIST 800-53 controls and STIG baselines, across Kubernetes platforms, Linux systems, container runtimes, and cloud infrastructure
+Support regulated environment readiness through audit preparation, evidence collection, vulnerability management, configuration management, and continuous monitoring activities
+Develop automation and tooling to continuously assess and maintain platform compliance posture; contribute to immutable, reproducible infrastructure patterns that simplify regulatory sustainment
+Implement and maintain secure CI/CD pipelines and infrastructure-as-code practices aligned with security and compliance requirements
+Improve observability across infrastructure and applications through metrics, logging, tracing, and alerting; integrate compliance telemetry and configuration auditing into operational workflows
+Partner with Security, Compliance, and Engineering teams to improve service reliability, deployment safety, and operational maturity throughout the software lifecycle
+Qualification
+Represents the skills you have
+Find out how your skills align with this job's requirements. If anything seems off, you can easily click on the tags to select or unselect skills to reflect your actual expertise.
+
+FedRAMP / DoD IL4 Cloud Operations
+AWS GovCloud
+ATO and Continuous Monitoring
+NIST 800-53
+Terraform
+GitOps
+Secure CI/CD
+Kubernetes
+Python
+Go
+Bash
+Prometheus
+Grafana
+Linux/Unix
+STIG Implementation
+Required
+7+ years of experience in Site Reliability Engineering, Production Engineering, Cloud Operations, or Infrastructure Engineering
+Hands-on experience operating cloud infrastructure in regulated environments such as FedRAMP Moderate/High, DoD IL4/IL5, or equivalent, including AWS GovCloud or other isolated government cloud environments
+Experience supporting cloud authorization efforts (ATO) and sustaining environments post-authorization through continuous monitoring, including FedRAMP monthly reporting, vulnerability tracking, and control assessment activities
+Strong knowledge of NIST 800-53 controls, vulnerability remediation SLAs, secure configuration management, and audit evidence generation
+Deep experience with Infrastructure as Code (Terraform preferred), GitOps workflows, and secure CI/CD pipelines, including container hardening and image security practices
+Proficiency in Python, Go, or Bash for operational automation and tooling development
+Proficiency with cloud-native technologies including Kubernetes, Prometheus, and Grafana, along with a solid understanding of Linux/Unix operating systems
+Experience supporting production operations for SaaS, cloud service provider, or multi-tenant platforms at scale
+Ability to communicate operational risk and compliance posture clearly to both technical and non-technical stakeholders
+Preferred
+Experience working directly with 3PAOs, auditors, or compliance assessors during authorization and continuous monitoring cycles
+Familiarity with STIG implementation across Kubernetes, Linux systems, and container runtimes
+Understanding of Zero Trust architectures and secure access platforms
+Experience with operational resilience exercises and disaster recovery validation

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
-import { resumeFolderName, candidateFileSlug } from "@/lib/save-resume-file";
+import { resumeFolderName, candidateFileSlug, resumeOutputDir } from "@/lib/save-resume-file";
 
 function buildCoverLetterHtml(coverLetter: string, candidateName: string): string {
   // Escape HTML entities
@@ -210,7 +210,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Save to resume/[jobRole]_[companyName]/
-    const resumeDir = path.join(process.cwd(), "resume", folderName);
+    const resumeDir = path.resolve(process.cwd(), resumeOutputDir(), folderName);
     await fs.mkdir(resumeDir, { recursive: true });
     const fileName = `${safeName}_cover_letter.pdf`;
     const filePath = path.join(resumeDir, fileName);

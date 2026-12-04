@@ -271,10 +271,15 @@ export default function ResumeForm({
     const trimmedJd = jd.trim();
 
     if (!trimmedJd) {
-      setJobInfo(null);
-      setJobCheckError("");
-      setCheckingJob(false);
-      return;
+      // Invalidate any in-flight check, then clear its results outside the
+      // effect body.
+      analysisRequestIdRef.current += 1;
+      const reset = window.setTimeout(() => {
+        setJobInfo(null);
+        setJobCheckError("");
+        setCheckingJob(false);
+      }, 0);
+      return () => window.clearTimeout(reset);
     }
 
     const requestId = ++analysisRequestIdRef.current;

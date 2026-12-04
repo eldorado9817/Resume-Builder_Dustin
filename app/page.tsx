@@ -14,6 +14,10 @@ export interface ResumeExperience {
   location?: string;
   description?: string;
   achievements?: string[];
+  /** Confirmed accomplishments or facts, one per line. The only source of metrics. */
+  highlights?: string;
+  /** Technologies the candidate confirms using in this role, comma separated. */
+  technologies?: string;
 }
 
 export interface ResumeEducation {
@@ -46,35 +50,15 @@ export interface UpdatedResume {
 
 export type AnalysisResult = UpdatedResume;
 
-export interface AtsCoverageItem {
-  term: string;
-  priority: "required" | "preferred";
-  category: string;
-  inSummary: boolean;
-  inSkills: boolean;
-  inExperience: boolean;
-  covered: boolean;
-}
+export type { GenerationReport } from "@/lib/pipeline/generate";
+import type { GenerationReport } from "@/lib/pipeline/generate";
 
-export interface AtsReport {
-  score: number;
-  keywordScore: number;
-  hygieneScore: number;
-  requiredCovered: number;
-  requiredTotal: number;
-  preferredCovered: number;
-  preferredTotal: number;
-  missingRequired: string[];
-  missingPreferred: string[];
-  skillsOnly: string[];
-  coverage: AtsCoverageItem[];
-  warnings: string[];
-  jobTitle: string | null;
-}
+export type ApiProviderName = "anthropic" | "openai" | "openrouter";
+export type GenerationModeName = "maximum" | "standard";
 
 interface AnalysisResponse {
   resume: UpdatedResume;
-  atsReport?: AtsReport;
+  report?: GenerationReport;
   pdfBase64?: string;
   pdfError?: string;
   /** Repo-relative path the backend wrote the PDF to. */
@@ -86,7 +70,7 @@ interface ResumeTabState {
   id: string;
   label: string;
   result: AnalysisResult | null;
-  atsReport?: AtsReport;
+  report?: GenerationReport;
   pdfBase64?: string;
   pdfError?: string;
   savedPath?: string;
@@ -95,20 +79,20 @@ interface ResumeTabState {
   error: string | null;
   currentJobRole: string;
   currentCompanyName: string;
-  currentApiProvider: "anthropic" | "openai" | "openrouter";
+  currentApiProvider: ApiProviderName;
   questionsText: string;
   lastJd: string;
 }
 
 function createTab(
   index: number,
-  provider: "anthropic" | "openai" | "openrouter" = "openai"
+  provider: ApiProviderName = "openai"
 ): ResumeTabState {
   return {
     id: `tab-${index}`,
     label: `Resume ${index}`,
     result: null,
-    atsReport: undefined,
+    report: undefined,
     pdfBase64: undefined,
     pdfError: undefined,
     savedPath: undefined,
@@ -151,12 +135,13 @@ async function recordCompanyApplication(
 
 export default function Home() {
   const [lastSelectedApiProvider, setLastSelectedApiProvider] = useState<
-    "anthropic" | "openai" | "openrouter"
+    ApiProviderName
   >("openai");
   const [tabs, setTabs] = useState<ResumeTabState[]>([
     createTab(1, "openai"),
   ]);
   const [activeTabId, setActiveTabId] = useState<string>("tab-1");
+  const [generationMode, setGenerationMode] = useState<GenerationModeName>("maximum");
   const [nextTabIndex, setNextTabIndex] = useState<number>(2);
   const [companyTimelineDays, setCompanyTimelineDays] = useState<number>(() => {
     if (typeof window === "undefined") return 14;
@@ -186,6 +171,12 @@ export default function Home() {
 
   const activeTab = tabs.find((tab) => tab.id === activeTabId) || tabs[0];
   const isOpenAiTab = activeTab?.currentApiProvider !== "openrouter";
+  const providerLabel =
+    activeTab?.currentApiProvider === "anthropic"
+      ? "Anthropic"
+      : activeTab?.currentApiProvider === "openrouter"
+      ? "OpenRouter"
+      : "OpenAI";
 
   const handleCreateNextResumeTab = useCallback(() => {
     const newTab = createTab(nextTabIndex, lastSelectedApiProvider);
@@ -225,7 +216,7 @@ export default function Home() {
       resumeContent: string,
       template?: string,
       profileData?: any,
-      apiProvider?: "anthropic" | "openai" | "openrouter",
+      apiProvider?: ApiProviderName,
       jobRole?: string,
       companyName?: string
     ) => {
@@ -247,7 +238,7 @@ export default function Home() {
                 loading: true,
                 error: null,
                 result: null,
-                atsReport: undefined,
+                report: undefined,
                 pdfBase64: undefined,
                 pdfError: undefined,
                 savedPath: undefined,
@@ -278,6 +269,7 @@ export default function Home() {
             template,
             profileData,
             apiProvider: selectedProvider,
+            mode: generationMode,
             // May be typed by hand when the parser cannot find them; the
             // server prefers these over its own extraction.
             jobRole: cleanRole,
@@ -311,7 +303,7 @@ export default function Home() {
 
         patchTab(tabId, {
           result: data.resume,
-          atsReport: data.atsReport,
+          report: data.report,
           pdfBase64: base64Str && base64Str.length > 0 ? base64Str : undefined,
           pdfError: data.pdfError,
           savedPath: data.savedPath,
@@ -326,7 +318,7 @@ export default function Home() {
         });
       }
     },
-    [patchTab]
+    [patchTab, generationMode]
   );
 
   return (
@@ -368,11 +360,25 @@ export default function Home() {
                   : "bg-white text-violet-700 shadow-sm ring-1 ring-violet-200"
               }`}
             >
-              {isOpenAiTab ? "OPENAI MODE" : "OPENROUTER MODE"}
+              {providerLabel.toUpperCase()} MODE
             </span>
             <p className="text-sm font-medium text-gray-800">
-              Current tab provider: {isOpenAiTab ? "OpenAI" : "OpenRouter"}
+              Current tab provider: {providerLabel}
             </p>
+            <div className="ml-auto flex items-center gap-2 text-sm">
+              <label htmlFor="generation-mode" className="font-medium text-gray-700">
+                Quality
+              </label>
+              <select
+                id="generation-mode"
+                value={generationMode}
+                onChange={(e) => setGenerationMode(e.target.value as GenerationModeName)}
+                className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm"
+              >
+                <option value="maximum">Maximum (3 AI calls, independent review)</option>
+                <option value="standard">Standard (2 AI calls, repair only if needed)</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -452,7 +458,7 @@ export default function Home() {
                         automatically
                       </p>
                     </div>
-                    <div className="w-full sm:w-64">
+                    <div className="w-full sm:w-80">
                       <p className="block text-sm font-medium text-gray-700 mb-2">
                         AI Model
                       </p>
@@ -486,6 +492,21 @@ export default function Home() {
                           aria-pressed={tab.currentApiProvider === "openrouter"}
                         >
                           OpenRouter
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            patchTab(tab.id, { currentApiProvider: "anthropic" });
+                            setLastSelectedApiProvider("anthropic");
+                          }}
+                          className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                            tab.currentApiProvider === "anthropic"
+                              ? "bg-white text-amber-700 shadow-sm ring-1 ring-amber-200"
+                              : "text-gray-700 hover:bg-gray-100"
+                          }`}
+                          aria-pressed={tab.currentApiProvider === "anthropic"}
+                        >
+                          Anthropic
                         </button>
                       </div>
                     </div>
@@ -563,7 +584,7 @@ export default function Home() {
                 {tab.result && !tab.loading && (
                   <ResultDisplay
                     result={tab.result}
-                    atsReport={tab.atsReport}
+                    report={tab.report}
                     pdfBase64={tab.pdfBase64}
                     pdfError={tab.pdfError}
                     savedPath={tab.savedPath}

@@ -25,10 +25,6 @@ export default function ProfilePage() {
   const [company2, setCompany2] = useState<ResumeExperience | null>(null);
   const [company3, setCompany3] = useState<ResumeExperience | null>(null);
 
-  useEffect(() => {
-    void loadPreferences();
-  }, []);
-
   const applyPreferences = (preferences: any) => {
     if (preferences.default_resume) {
       setDefaultResume(preferences.default_resume);
@@ -61,6 +57,14 @@ export default function ProfilePage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // Load once on mount, outside the effect body; loadPreferences only reads
+    // the profile file.
+    const timer = window.setTimeout(() => void loadPreferences(), 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSave = async () => {
     setSaving(true);
@@ -483,6 +487,36 @@ export default function ProfilePage() {
                           rows={4}
                           className="w-full px-3 py-2 border rounded-lg"
                           placeholder="What the company does: its main product, users and industry. Experience bullets are generated from this and the job description."
+                        />
+                      </div>
+                      <div className="mt-4">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Confirmed highlights <span className="font-normal text-gray-500">(optional, one per line)</span>
+                        </label>
+                        <p className="text-xs text-gray-500 mb-2">
+                          Things you actually did or measured here. Only figures written here can appear as metrics;
+                          bullets based on them are marked as confirmed instead of needing review.
+                        </p>
+                        <textarea
+                          value={typeof company?.highlights === "string" ? company.highlights : ""}
+                          onChange={(e) => updateCompany(num as 1 | 2 | 3, "highlights", e.target.value)}
+                          rows={3}
+                          className="w-full px-3 py-2 border rounded-lg"
+                          placeholder={[
+                            "Moved appointment reminders to a queue-based worker; p95 send delay went from 40s to 6s",
+                            "Owned the EHR webhook integration for Epic clinics",
+                          ].join("\n")}
+                        />
+                      </div>
+                      <div className="mt-3">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Technologies you used <span className="font-normal text-gray-500">(optional, comma separated)</span>
+                        </label>
+                        <input
+                          value={typeof company?.technologies === "string" ? company.technologies : ""}
+                          onChange={(e) => updateCompany(num as 1 | 2 | 3, "technologies", e.target.value)}
+                          className="w-full px-3 py-2 border rounded"
+                          placeholder="TypeScript, Node.js, PostgreSQL, AWS"
                         />
                       </div>
                       <button
